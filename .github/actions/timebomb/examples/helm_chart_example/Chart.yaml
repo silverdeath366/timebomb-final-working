@@ -1,0 +1,27 @@
+apiVersion: v2
+name: api-backend
+description: A Helm chart for the API backend service
+type: application
+version: 1.2.0
+appVersion: "2.5.0"
+
+keywords:
+  - api
+  - backend
+  - microservice
+
+maintainers:
+  - name: DevOps Team
+    email: devops@example.com
+
+dependencies:
+  - name: postgresql
+    version: "12.x.x"
+    repository: https://charts.bitnami.com/bitnami
+    condition: postgresql.enabled
+  
+  - name: redis
+    version: "17.x.x"
+    repository: https://charts.bitnami.com/bitnami
+    condition: redis.enabled
+

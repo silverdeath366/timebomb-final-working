@@ -1,0 +1,67 @@
+name: 'Timebomb - Infrastructure Rollback Planner'
+description: 'Automatically generates rollback plans and risk assessments for infrastructure PRs'
+author: 'Timebomb Team'
+branding:
+  icon: 'shield'
+  color: 'red'
+
+inputs:
+  github_token:
+    description: 'GitHub token for API access'
+    required: true
+  openai_api_key:
+    description: 'OpenAI API key for AI risk analysis'
+    required: true
+  pr_number:
+    description: 'Pull request number'
+    required: true
+  repository:
+    description: 'Repository in format owner/repo'
+    required: true
+  terraform_enabled:
+    description: 'Enable Terraform rollback generation'
+    required: false
+    default: 'true'
+  helm_enabled:
+    description: 'Enable Helm rollback generation'
+    required: false
+    default: 'true'
+  k8s_enabled:
+    description: 'Enable Kubernetes manifest rollback generation'
+    required: false
+    default: 'true'
+
+outputs:
+  rollback_plan:
+    description: 'Generated rollback plan'
+  risk_level:
+    description: 'Assessed risk level (high/medium/low)'
+  affected_resources:
+    description: 'List of affected resources'
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Setup Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.11'
+    
+    - name: Install dependencies
+      shell: bash
+      run: |
+        pip install -r ${{ github.action_path }}/requirements.txt
+    
+    - name: Run Timebomb
+      shell: bash
+      env:
+        GITHUB_TOKEN: ${{ inputs.github_token }}
+        OPENAI_API_KEY: ${{ inputs.openai_api_key }}
+        PR_NUMBER: ${{ inputs.pr_number }}
+        REPOSITORY: ${{ inputs.repository }}
+        TERRAFORM_ENABLED: ${{ inputs.terraform_enabled }}
+        HELM_ENABLED: ${{ inputs.helm_enabled }}
+        K8S_ENABLED: ${{ inputs.k8s_enabled }}
+      run: |
+        python ${{ github.action_path }}/main.py
+

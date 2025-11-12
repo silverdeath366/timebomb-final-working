@@ -1,0 +1,81 @@
+name: Timebomb - Generate Rollback Plan
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - '**.tf'
+      - '**.tfvars'
+      - '**/Chart.yaml'
+      - '**/values.yaml'
+      - '**.yaml'
+      - '**.yml'
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  generate-rollback-plan:
+    name: Generate Rollback Plan
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # Need full history for diffs
+      
+      - name: Setup Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+      
+      - name: Install dependencies
+        run: |
+          pip install --upgrade pip
+          pip install -r .github/actions/timebomb/requirements.txt
+      
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.6.0
+        continue-on-error: true
+      
+      - name: Setup Helm
+        uses: azure/setup-helm@v3
+        with:
+          version: 'v3.13.0'
+        continue-on-error: true
+      
+      - name: Setup kubectl
+        uses: azure/setup-kubectl@v3
+        with:
+          version: 'v1.28.0'
+        continue-on-error: true
+      
+      - name: Run Timebomb Analysis
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          REPOSITORY: ${{ github.repository }}
+          TERRAFORM_ENABLED: 'true'
+          HELM_ENABLED: 'true'
+          K8S_ENABLED: 'true'
+        working-directory: .github/actions/timebomb
+        run: |
+          python main.py
+      
+      - name: Upload rollback artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rollback-plans-pr-${{ github.event.pull_request.number }}
+          path: |
+            *.sh
+            rollback_*.yaml
+          retention-days: 30
+          if-no-files-found: ignore
+
