@@ -22,3 +22,31 @@ resource "aws_s3_bucket" "data" {
     Name = "demo-data"
   }
 }
+
+# CRITICAL: Production Database Schema Changes
+resource "aws_db_instance" "main_production" {
+  identifier     = "main-production-db"
+  engine         = "postgres"
+  instance_class = "db.r5.8xlarge"
+  
+  # DANGEROUS: Changing these requires downtime
+  allocated_storage     = 2000
+  storage_encrypted     = true
+  deletion_protection   = false  # RISKY!
+  skip_final_snapshot   = true   # VERY RISKY!
+  
+  tags = {
+    Environment = "production"
+    Critical    = "true"
+    CostCenter  = "high"
+  }
+}
+
+# Changing VPC - affects ALL services
+resource "aws_vpc" "main" {
+  cidr_block = "10.0.0.0/16"
+  
+  tags = {
+    Name = "production-vpc"
+  }
+}
