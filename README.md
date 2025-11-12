@@ -22,3 +22,9 @@ Timebomb automatically:
 - `infrastructure/main.tf` - Sample Terraform configuration
 - `.github/workflows/timebomb_main.yml` - Main workflow
 - `.github/workflows/timebomb_rollback.yml` - Rollback workflow
+
+## Additional Documentation
+
+This is just a documentation update - no infrastructure changes.
+
+Timebomb should NOT trigger or show LOW risk.
