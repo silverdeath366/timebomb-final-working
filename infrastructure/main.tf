@@ -22,3 +22,15 @@ resource "aws_s3_bucket" "data" {
     Name = "demo-data"
   }
 }
+
+# Adding a new database (this will trigger Timebomb!)
+resource "aws_db_instance" "demo" {
+  identifier     = "demo-db"
+  engine         = "postgres"
+  engine_version = "15.3"
+  instance_class = "db.t3.micro"
+  
+  tags = {
+    Name = "demo-database"
+  }
+}
