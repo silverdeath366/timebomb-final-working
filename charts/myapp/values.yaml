@@ -1,0 +1,13 @@
+replicaCount: 5
+
+image:
+  repository: myapp
+  tag: "2.0.0"
+
+resources:
+  limits:
+    cpu: 2000m
+    memory: 2Gi
+  requests:
+    cpu: 1000m
+    memory: 1Gi
